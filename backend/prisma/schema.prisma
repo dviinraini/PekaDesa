@@ -1,0 +1,86 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Prisma 7: URL database TIDAK ditulis di sini, tapi di prisma.config.ts
+datasource db {
+  provider = "postgresql"
+}
+
+enum role_user {
+  warga
+  admin
+  petugas
+}
+
+enum jenis_laporan {
+  pengaduan
+  pengajuan
+}
+
+// Urutan deklarasi = urutan sorting di Postgres (darurat paling awal)
+enum prioritas_laporan {
+  darurat
+  segera
+  terjadwal
+}
+
+enum status_laporan {
+  Diterima
+  Diproses
+  Selesai
+}
+
+model profiles {
+  id         String    @id @db.Uuid
+  nama       String
+  no_hp      String?
+  role       role_user @default(warga)
+  created_at DateTime  @default(now()) @db.Timestamptz(6)
+
+  laporan_dibuat     laporan[] @relation("pelapor")
+  laporan_ditugaskan laporan[] @relation("petugas")
+}
+
+model kategori {
+  id      Int       @id @default(autoincrement())
+  nama    String        @unique
+  jenis   jenis_laporan
+  laporan laporan[]
+}
+
+model laporan {
+  id          String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id     String            @db.Uuid
+  jenis       jenis_laporan
+  kategori_id Int
+  judul       String
+  deskripsi   String
+  foto_url    String?
+  lokasi      String
+  prioritas   prioritas_laporan
+  status      status_laporan    @default(Diterima)
+  petugas_id  String?           @db.Uuid
+  created_at  DateTime          @default(now()) @db.Timestamptz(6)
+
+  pelapor  profiles         @relation("pelapor", fields: [user_id], references: [id])
+  petugas  profiles?        @relation("petugas", fields: [petugas_id], references: [id])
+  kategori kategori         @relation(fields: [kategori_id], references: [id])
+  riwayat  riwayat_status[]
+
+  @@index([status, prioritas])
+  @@index([user_id])
+  @@index([petugas_id])
+}
+
+model riwayat_status {
+  id         Int            @id @default(autoincrement())
+  laporan_id String         @db.Uuid
+  status     status_laporan
+  catatan    String?
+  waktu      DateTime       @default(now()) @db.Timestamptz(6)
+
+  laporan laporan @relation(fields: [laporan_id], references: [id], onDelete: Cascade)
+
+  @@index([laporan_id])
+}

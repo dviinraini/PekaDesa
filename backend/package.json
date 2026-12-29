@@ -1,0 +1,28 @@
+{
+  "name": "peka-desa-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "API PEKA Desa: layanan pengaduan dan pengajuan warga desa",
+  "scripts": {
+    "dev": "node --watch src/index.mjs",
+    "start": "node src/index.mjs",
+    "postinstall": "prisma generate",
+    "db:pull": "prisma db pull"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.0.0",
+    "@prisma/client": "^7.0.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^5.1.0",
+    "helmet": "^8.0.0",
+    "multer": "^2.0.0",
+    "pg": "^8.13.0",
+    "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "prisma": "^7.0.0"
+  }
+}
